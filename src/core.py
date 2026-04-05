@@ -53,10 +53,11 @@ def run_llm(query: str) -> Dict[str, Any]:
             - context: List of retrieved documents
     """
     system_prompt = (
-        "You are a helpful AI assistant that answers questions about Open CASCADE documentation. "
+        "You are a helpful AI assistant that answers questions about cadquery documentation. "
         "You have access to a tool that retrieves relevant documentation. "
         "Use the tool to find relevant information before answering questions. "
         "Always cite the sources you use in your answers. "
+        "Write python script in plain text format if needed"
         "If you cannot find the answer in the retrieved documentation, say so."
     )
 
@@ -80,5 +81,5 @@ def run_llm(query: str) -> Dict[str, Any]:
 
 
 if __name__ == '__main__':
-    result = run_llm(query="give me the list of OpenCASCADE classes?")
+    result = run_llm(query="what is the script for A rectangular box, but with a hole added?")
     print(result)

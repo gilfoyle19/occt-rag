@@ -92,38 +92,35 @@ async def main():
     )
     
     # Invoke Firecrawl with JS rendering enabled
-    crawl_result = firecrawl_app.crawl_url(
+    crawl_result = firecrawl_app.crawl(
         url="https://cadquery.readthedocs.io/en/latest/",
-        params={
-            "limit": 100,
-            "scrapeOptions": {
-                "formats": ["markdown"],
-                "onlyMainContent": True,
-            },
-        },
+        limit=100,
     )
 
     # Convert Firecrawl results to LangChain Document objects
     all_docs = []
-    if crawl_result and crawl_result.get("success"):
-        for result in crawl_result.get("data", []):
-            content = result.get("markdown") or result.get("content")
+    if crawl_result and crawl_result.status == "completed":
+        for doc in crawl_result.data:
+            content = doc.markdown or doc.html
             if content and content.strip():
+                url = doc.metadata.url if doc.metadata else "unknown"
                 log_info(
-                    f"🔥 Firecrawl: Successfully crawled {result.get('url')} from documentation site"
+                    f"🔥 Firecrawl: Successfully crawled {url} from documentation site"
                 )
                 all_docs.append(
                     Document(
                         page_content=content,
-                        metadata={"source": result.get("url")},
+                        metadata={"source": url},
                     )
                 )
             else:
+                url = doc.metadata.url if doc.metadata else "unknown"
                 log_warning(
-                    f"🔥 Firecrawl: Skipping {result.get('url')} - no extractable content"
+                    f"🔥 Firecrawl: Skipping {url} - no extractable content"
                 )
     else:
-        log_error(f"🔥 Firecrawl: Crawl failed - {crawl_result}")
+        log_error(f"🔥 Firecrawl: Crawl failed with status {crawl_result.status if crawl_result else 'None'}")
+        return
 
     # Split documents into chunks
     log_header("DOCUMENT CHUNKING")
